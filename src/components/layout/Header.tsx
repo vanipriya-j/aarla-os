@@ -12,6 +12,7 @@ import type { NavItem } from "@/lib/navigation";
 
 interface HeaderProps {
   title: string;
+  titleAs?: "h1" | "p";
   subtitle?: string;
   actions?: React.ReactNode;
 }
@@ -23,6 +24,7 @@ function MobileSection({
   onNavigate,
 }: {
   title: string;
+  titleAs?: "h1" | "p";
   items: NavItem[];
   pathname: string;
   onNavigate: () => void;
@@ -51,7 +53,7 @@ function MobileSection({
   );
 }
 
-export function Header({ title, subtitle, actions }: HeaderProps) {
+export function Header({ title, subtitle, actions, titleAs: Title = "h1" }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { role, authEnabled } = useAuth();
@@ -75,7 +77,7 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
               <p className="text-xs font-medium uppercase tracking-wider text-aarla-red mb-1 lg:hidden">
                 Aarla OS
               </p>
-              <h1 className="font-display text-2xl md:text-3xl text-deep-navy truncate">{title}</h1>
+              <Title className="font-display text-2xl md:text-3xl text-deep-navy truncate">{title}</Title>
               {subtitle ? (
                 <p className="mt-1 text-sm text-charcoal/65 max-w-2xl">{subtitle}</p>
               ) : null}
@@ -99,6 +101,7 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
+                aria-label="Close navigation"
                 className="h-8 w-8 rounded-lg hover:bg-pale-cream flex items-center justify-center"
               >
                 <X className="h-4 w-4" />

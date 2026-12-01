@@ -1,11 +1,13 @@
 # Role-based cookie sessions
 
-Aarla OS supports two shared logins via a sign-in form and HttpOnly cookies.
+Aarla OS uses an environment-configured sign-in form and HttpOnly session cookies.
 
 | Role | Access |
 |------|--------|
 | **admin** | Full founder OS (all pages + `/setup` + diagnostics) |
 | **crm** | Outreach only: `/customer-calls` and `/api/commerce/sync/*` |
+| **growth** | Assigned prospects and Growth operations |
+| **mentor** | Read-only Growth dashboards, pipeline, reports and history |
 
 `/api/health` stays public for uptime checks. `/login` and `/api/auth/login` are public so users can sign in. `/setup` and `/api/setup` stay public so you can migrate (including `auth_sessions`) before the first login — `/api/setup` still requires `SETUP_SECRET`. `POST /api/integrations/shopify/reservations` is public to cookie auth (Shopify machine callers) but gated by `SHOPIFY_INTEGRATION_SECRET`.
 
@@ -19,6 +21,8 @@ AUTH_ADMIN_PASSWORD=…
 AUTH_CRM_USERNAME=crm
 AUTH_CRM_PASSWORD=…
 ```
+
+See [Growth setup](growth.md) for the two named associate logins and optional mentor login.
 
 Optional:
 
@@ -44,6 +48,6 @@ Locally, leave passwords unset to keep the open-dev experience (treated as admin
 ## Notes
 
 - This replaces HTTP Basic Auth so logout and remote session revoke work reliably.
-- Shared-secret roles — not SSO / per-user accounts.
+- Accounts and passwords are configured in the deployment environment.
 - Rotate passwords by changing env vars and redeploying; also revoke active sessions from Diagnostics if needed.
 - Playwright / local tests run with auth **off** unless passwords are set in the test env.

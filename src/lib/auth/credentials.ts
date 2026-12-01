@@ -46,6 +46,19 @@ export function readAuthCredentialsFromEnv(
     users.push({ username: crmUser, password: crmPass, role: "crm" });
   }
 
+  const growthAccounts = [
+    ["AUTH_GROWTH_1", "growth"],
+    ["AUTH_GROWTH_2", "growth"],
+    ["AUTH_MENTOR", "mentor"],
+  ] as const;
+  for (const [prefix, role] of growthAccounts) {
+    const username = env[`${prefix}_USERNAME`]?.trim();
+    const password = env[`${prefix}_PASSWORD`]?.trim();
+    if (username && password && !users.some((user) => user.username === username)) {
+      users.push({ username, password, role });
+    }
+  }
+
   return users;
 }
 
