@@ -77,8 +77,13 @@ export async function POST(request: NextRequest) {
     return res;
   } catch (err) {
     console.error("[auth] login failed", err);
+    const code = typeof err === "object" && err && "code" in err ? err.code : null;
+    const schemaIssue = code === "42P01" || code === "42703" ||
+      (code === "23514" && typeof err === "object" && err && "constraint" in err && err.constraint === "auth_sessions_role_check");
     return NextResponse.json(
-      { error: "Could not create session — is the database migrated?" },
+      { error: schemaIssue
+        ? "Login database setup is incomplete. Ask an admin to apply migrations in /setup."
+        : "The login service couldn’t create a session. Try again, or ask an admin to check the server logs." },
       { status: 503 },
     );
   }

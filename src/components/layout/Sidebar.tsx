@@ -72,7 +72,7 @@ export function Sidebar() {
             Aarla OS
           </p>
           <p className="mt-1 text-xs text-charcoal/55 tracking-wide">
-            {role === "crm" ? "CRM outreach" : "Founder operating system"}
+            {role === "admin" ? "Founder operating system" : role === "crm" ? "CRM outreach" : "Growth workspace"}
           </p>
         </Link>
       </div>

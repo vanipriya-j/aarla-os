@@ -15,10 +15,11 @@ export type NavSections = {
 
 /** CRM only sees Customer Calls; Admin sees full OS. */
 export function navForRole(role: AppRole): NavSections {
-  if (role === "crm") {
+  if (role !== "admin") {
+    const route = role === "crm" ? "/customer-calls" : "/growth";
     return {
       showHome: false,
-      operate: operateNav.filter((item) => item.href === "/customer-calls"),
+      operate: operateNav.filter((item) => item.href === route),
       create: [],
       admin: [],
     };

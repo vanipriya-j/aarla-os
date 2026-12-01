@@ -5,7 +5,7 @@
  * - crm: Customer Calls outreach only (+ commerce sync APIs it needs)
  */
 
-export type AppRole = "admin" | "crm";
+export type AppRole = "admin" | "crm" | "growth" | "mentor";
 
 export const AUTH_ROLE_HEADER = "x-aarla-role";
 export const AUTH_USER_HEADER = "x-aarla-user";
@@ -57,6 +57,9 @@ export function crmHomePath(): string {
 export function canAccessPath(role: AppRole, pathname: string): boolean {
   if (role === "admin") return true;
   if (isPublicPath(pathname) || isStaticAssetPath(pathname)) return true;
+  if (role === "growth" || role === "mentor") {
+    return pathname === "/growth" || pathname.startsWith("/growth/");
+  }
   return CRM_PATH_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
@@ -64,5 +67,7 @@ export function canAccessPath(role: AppRole, pathname: string): boolean {
 
 /** Default landing after login / forbidden redirect. */
 export function homePathForRole(role: AppRole): string {
+  if (role === "growth") return "/growth/today";
+  if (role === "mentor") return "/growth";
   return role === "crm" ? crmHomePath() : "/";
 }

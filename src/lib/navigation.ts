@@ -19,6 +19,7 @@ import {
   ScanLine,
   Store,
   Truck,
+  TrendingUp,
   Users,
   BookOpen,
 } from "lucide-react";
@@ -51,6 +52,12 @@ export const operateNav: NavItem[] = [
     href: "/customer-calls",
     icon: Phone,
     description: "Delivery follow-ups and re-engagement calls.",
+  },
+  {
+    label: "Growth",
+    href: "/growth",
+    icon: TrendingUp,
+    description: "Prospecting, follow-ups and sales pipeline.",
   },
   {
     label: "Inventory",

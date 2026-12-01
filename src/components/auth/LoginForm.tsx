@@ -25,12 +25,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           redirectTo?: string;
         };
         if (!res.ok) {
-          const msg = body.error || "Sign in failed";
-          setError(
-            res.status === 503
-              ? `${msg} Open /setup and apply migrations first.`
-              : msg,
-          );
+          setError(body.error || "Sign in failed");
           return;
         }
         router.replace(body.redirectTo || "/");
