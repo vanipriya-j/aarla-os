@@ -207,7 +207,7 @@ export function Meetings({actor,prospects,records}:{actor:Actor;prospects:Prospe
   const byId=new Map(prospects.map(p=>[p.id,p]));
   return <>
     <Heading title="Meetings" description="Schedule conversations, capture requirements and agree on next steps." />
-    {actor.role!=="mentor"&&<p className="text-sm">To schedule a meeting, open a <Link href="/growth/prospects" className={linkClass}>prospect workspace</Link>.</p>}
+    {actor.role!=="mentor"&&<p className="text-sm">To schedule a meeting, open a <Link prefetch={false} href="/growth/prospects" className={linkClass}>prospect workspace</Link>.</p>}
     {[false,true].map(completed=>{
       const items=records.meetings.filter(m=>Boolean(m.completed_at)===completed);
       return <Panel title={completed?"Completed meetings":"Upcoming and outstanding meetings"} key={String(completed)}>

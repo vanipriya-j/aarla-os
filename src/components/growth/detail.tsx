@@ -15,7 +15,7 @@ export function ProspectDetail({actor,owners,config,data}:{
   const primary=contacts.find(contact=>contact.id===p.contact_id);
   const edit=canEditProspect(actor,p);
   return <>
-    <Link className={linkClass} href="/growth/prospects">All prospects</Link>
+    <Link prefetch={false} className={linkClass} href="/growth/prospects">All prospects</Link>
     <Heading title={p.company} description={`${p.contact} · ${p.icp} · ${p.owner} · ${p.stage_name}${p.archived_at?" · Archived":""}`} />
     <div className="grid items-start gap-4 xl:grid-cols-2">
       <div className="grid min-w-0 gap-4">

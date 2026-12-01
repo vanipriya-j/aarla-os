@@ -81,11 +81,11 @@ export function ProspectList({actor,owners,config,prospects,params}:{
         </GrowthForm>
       </Disclosure>
       <Disclosure title="Import prospects from CSV">
-        <p className="mb-3 text-sm"><Link className={linkClass} href="/growth/prospects/export?template=1">Download example CSV</Link></p>
+        <p className="mb-3 text-sm"><Link prefetch={false} download className={linkClass} href="/growth/prospects/export?template=1">Download example CSV</Link></p>
         <p className="mb-3 text-sm text-charcoal/70">Map columns and preview up to 500 records before importing. Company and contact names are required. {csvFields.length} fields can be mapped.</p>
         <CsvImport>{assignment}</CsvImport>
       </Disclosure>
-    </div> : <p className="card-surface p-4 text-sm">An active ICP is required before adding prospects. <Link href="/growth/icps" className={linkClass}>View ICPs</Link></p>)}
+    </div> : <p className="card-surface p-4 text-sm">An active ICP is required before adding prospects. <Link prefetch={false} href="/growth/icps" className={linkClass}>View ICPs</Link></p>)}
     <form className="card-surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4" action="/growth/prospects">
       <Field name="q" label="Search prospects" value={readFilter(params,"q")} />
       <Field name="icp_id" label="ICP" options={icpOptions} value={readFilter(params,"icp_id")} />
@@ -98,11 +98,11 @@ export function ProspectList({actor,owners,config,prospects,params}:{
       <Field name="sort" label="Sort by" options={[{value:"recent",label:"Recently added"},{value:"company",label:"Company name"},
         {value:"due",label:"Next action due"},{value:"value",label:"Potential value"}]} value={readFilter(params,"sort")||"recent"} />
       <Field name="archived" label="Record status" options={[{value:"0",label:"Current"},{value:"1",label:"Archived"}]} value={archived?"1":"0"} />
-      <div className="flex items-end gap-3"><button className={buttonClass}>Apply filters</button><Link className={linkClass} href="/growth/prospects">Clear</Link></div>
+      <div className="flex items-end gap-3"><button className={buttonClass}>Apply filters</button><Link prefetch={false} className={linkClass} href="/growth/prospects">Clear</Link></div>
     </form>
     <div className="flex flex-wrap justify-between gap-2 text-sm">
       <p>{rows.length} prospect{rows.length===1?"":"s"} · Page {page} of {maxPage}</p>
-      {actor.role!=="mentor" && <Link href={`/growth/prospects/export?${query}`} className={linkClass}>Export filtered CSV</Link>}
+      {actor.role!=="mentor" && <Link prefetch={false} download href={`/growth/prospects/export?${query}`} className={linkClass}>Export filtered CSV</Link>}
     </div>
     {bulk && rows.length>0 ? <GrowthForm command="">
       {table}
@@ -114,8 +114,8 @@ export function ProspectList({actor,owners,config,prospects,params}:{
       </div>
     </GrowthForm>:table}
     <div className="flex gap-4 text-sm">
-      {page>1&&<Link className={linkClass} href={`/growth/prospects?${query}&page=${page-1}`}>Previous page</Link>}
-      {page<maxPage&&<Link className={linkClass} href={`/growth/prospects?${query}&page=${page+1}`}>Next page</Link>}
+      {page>1&&<Link prefetch={false} className={linkClass} href={`/growth/prospects?${query}&page=${page-1}`}>Previous page</Link>}
+      {page<maxPage&&<Link prefetch={false} className={linkClass} href={`/growth/prospects?${query}&page=${page+1}`}>Next page</Link>}
     </div>
   </>;
 }

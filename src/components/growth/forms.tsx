@@ -1,7 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useId, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { importGrowth, saveGrowth } from "@/app/actions/growth-actions";
 import { csvFields, parseCsv } from "@/lib/growth/csv";
 
@@ -32,10 +31,38 @@ export function Check({name,label,checked=false}:{name:string;label:string;check
   return <label className="flex items-center gap-2 text-sm"><input type="checkbox" name={name} defaultChecked={checked} />{label}</label>;
 }
 
+const noticeKey = "aarla-growth-notice";
+
+function refreshPage(message:string) {
+  try {
+    sessionStorage.setItem(noticeKey, JSON.stringify({url: location.href, message}));
+  } catch { /* the updated page still renders when storage is unavailable */ }
+  location.reload();
+}
+
+const subscribe = () => () => {};
+
+function readNotice():string|null {
+  try {
+    const notice = JSON.parse(sessionStorage.getItem(noticeKey) ?? "null");
+    return notice?.url === location.href && typeof notice.message === "string" ? notice.message : null;
+  } catch {
+    return null;
+  }
+}
+
+export function GrowthNotice() {
+  const message = useSyncExternalStore(subscribe, readNotice, () => null);
+  useEffect(()=>{
+    if (!message) return;
+    try { sessionStorage.removeItem(noticeKey); } catch { /* storage may be disabled */ }
+  },[message]);
+  return message ? <p role="status" className="card-surface p-3 text-sm text-[#516341]">{message}</p> : null;
+}
+
 export function GrowthForm({command,id="",submit="Save",children,openProspect=false}:{
   command:string;id?:string;submit?:string;children:ReactNode;openProspect?:boolean;
 }) {
-  const router = useRouter();
   const [state, setState] = useState<{ok:boolean;message:string}|null>(null);
   const [pending, startTransition] = useTransition();
   return <form className="grid gap-3" onSubmit={event=>{
@@ -49,11 +76,8 @@ export function GrowthForm({command,id="",submit="Save",children,openProspect=fa
         const result = await saveGrowth(command,id,values);
         setState(result);
         if (result.ok) {
-          if (openProspect && "prospectId" in result) router.push(`/growth/prospects/${result.prospectId}`);
-          else {
-            form.reset();
-            router.refresh();
-          }
+          if (openProspect && "prospectId" in result) location.assign(`/growth/prospects/${result.prospectId}`);
+          else refreshPage(result.message);
         }
       } catch {
         setState({ok:false,message:"Could not save. Try again."});
@@ -72,7 +96,6 @@ type ImportResult = {row:number;company:string;contact:string;error:string|null}
 const fieldLabel = (item:string) => item.replaceAll("_"," ").replace(/^./, letter=>letter.toUpperCase());
 
 export function CsvImport({children}:{children:ReactNode}) {
-  const router = useRouter();
   const [csv,setCsv] = useState<ReturnType<typeof parseCsv>>();
   const [mapping,setMapping] = useState<Record<string,string>>({});
   const [message,setMessage] = useState("");
@@ -116,7 +139,6 @@ export function CsvImport({children}:{children:ReactNode}) {
       setPreview(reviewed ? reviewed.map(row=>row.error ? row : {...result.results[index++],row:row.row}) : result.results);
       setConfirmation(confirm ? undefined : data);
       setFinished(confirm);
-      if (confirm) router.refresh();
     } catch {
       setMessage("Could not process the CSV. Try again.");
     } finally {
@@ -149,6 +171,8 @@ export function CsvImport({children}:{children:ReactNode}) {
     {pending && <p role="status">Checking records…</p>}
     {preview && <div className="grid gap-2">
       <p role="status">{finished ? "Imported" : "Ready"} · {valid} · {finished ? "Skipped" : "Invalid or duplicate"} · {preview.length-valid}</p>
+      {finished && <button type="button" className={`${buttonClass} justify-self-start`}
+        onClick={()=>refreshPage(`Imported ${valid} prospect(s). Skipped ${preview.length-valid}.`)}>View refreshed prospect list</button>}
       <ul className="max-h-80 overflow-auto rounded-lg border border-border divide-y divide-border text-sm">
         {preview.map(row=><li key={row.row} className="px-3 py-2">Row {row.row} · {row.company || "Unnamed company"} · {row.contact || "Unnamed contact"} · {row.error || (finished ? "Imported" : "Ready")}</li>)}
       </ul>

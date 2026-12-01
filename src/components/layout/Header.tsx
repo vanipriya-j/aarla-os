@@ -101,6 +101,7 @@ export function Header({ title, subtitle, actions, titleAs: Title = "h1" }: Head
               <button
                 type="button"
                 onClick={() => setOpen(false)}
+                aria-label="Close navigation"
                 className="h-8 w-8 rounded-lg hover:bg-pale-cream flex items-center justify-center"
               >
                 <X className="h-4 w-4" />

@@ -22,7 +22,7 @@ export function Disclosure({title,children}:{title:string;children:ReactNode}) {
 }
 
 export function ProspectLink({prospect}:{prospect:Pick<Prospect,"id"|"company">}) {
-  return <Link href={`/growth/prospects/${prospect.id}`} className={linkClass}>{prospect.company}</Link>;
+  return <Link prefetch={false} href={`/growth/prospects/${prospect.id}`} className={linkClass}>{prospect.company}</Link>;
 }
 
 export const stageOptions = (stages:Stage[]) => stages.map(stage=>({value:stage.code,label:stage.name}));
