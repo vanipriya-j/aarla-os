@@ -53,16 +53,35 @@ async function loadMigrations(): Promise<MigrationFile[]> {
 
 async function ensureMigrationsTable(client: DbClient) {
   await client.query(`
-    create table if not exists schema_migrations (
+    create table if not exists public.aarla_schema_migrations (
       filename text primary key,
       applied_at timestamptz not null default now()
-    )
+    );
+    alter table public.aarla_schema_migrations enable row level security;
+  `);
+  // Aarla used to share this generic table name with other migration runners.
+  // Carry forward filename-based history while leaving unrelated ledgers alone.
+  await client.query(`
+    do $$
+    begin
+      if exists (
+        select 1 from pg_catalog.pg_attribute
+        where attrelid = to_regclass('public.schema_migrations')
+          and attname = 'filename' and attnum > 0 and not attisdropped
+          and atttypid in ('text'::regtype, 'varchar'::regtype)
+      ) then
+        insert into public.aarla_schema_migrations (filename)
+        select filename from public.schema_migrations where filename is not null
+        on conflict do nothing;
+      end if;
+    end
+    $$
   `);
 }
 
 async function appliedSet(client: DbClient): Promise<Set<string>> {
   const { rows } = await client.query<{ filename: string }>(
-    `select filename from schema_migrations order by filename`,
+    `select filename from public.aarla_schema_migrations order by filename`,
   );
   return new Set(rows.map((r) => r.filename));
 }
@@ -77,7 +96,7 @@ async function tableExists(client: DbClient, name: string): Promise<boolean> {
 
 async function markApplied(client: DbClient, filename: string) {
   await client.query(
-    `insert into schema_migrations (filename) values ($1) on conflict do nothing`,
+    `insert into public.aarla_schema_migrations (filename) values ($1) on conflict do nothing`,
     [filename],
   );
 }
@@ -119,9 +138,7 @@ export async function runMigrations(client: DbClient): Promise<MigrateResult> {
     await client.query("begin");
     try {
       await client.query(sql);
-      await client.query(`insert into schema_migrations (filename) values ($1)`, [
-        filename,
-      ]);
+      await markApplied(client, filename);
       await client.query("commit");
       appliedNow.push(filename);
     } catch (err) {
